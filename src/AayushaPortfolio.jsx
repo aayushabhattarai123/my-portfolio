@@ -1,23 +1,90 @@
 import { useState, useEffect, useRef } from "react";
 
-const NAV_LINKS = ["About", "Skills", "Experience", "Projects", "Contact"];
+/* ------------------------------------------------------------------ */
+/*  DATA LAYER                                                         */
+/*  Keep all content in plain constants at the top. Separating data    */
+/*  from markup is a production habit: to update the site you edit     */
+/*  these arrays, never the JSX below.                                 */
+/* ------------------------------------------------------------------ */
+
+const NAV_LINKS = ["About", "Skills", "Projects", "Experience", "Contact"];
+
+const ROLES = ["Frontend Developer", "React Developer", "BIT Student"];
 
 const SKILLS = [
-  { category: "Frontend", items: ["HTML", "CSS", "JavaScript", "React", "Bootstrap"] },
-  { category: "Design", items: ["Graphic Design", "Visual Communication", "Layout Design"] },
-  { category: "Networking", items: ["CCNA Certified", "Enterprise Networking", "Network Security"] },
-  { category: "Programming", items: ["Python", "Machine Learning", "Survival Analysis"] },
+  { category: "Frontend", items: ["React.js", "JavaScript", "HTML5", "CSS3", "Bootstrap"] },
+  { category: "Programming", items: ["Python", "Java", "SQL"] },
+  { category: "Tools", items: ["Git", "GitHub", "VS Code", "Oracle SQL", "Streamlit"] },
 ];
 
 const CERTS = [
   "Python Essentials 1",
-  "CCNA: Enterprise Networking, Security, and Automation",
-  "CCNA: Switching, Routing, and Wireless Essentials",
   "CCNA: Introduction to Networks",
+  "CCNA: Switching, Routing and Wireless Essentials",
+  "CCNA: Enterprise Networking, Security and Automation",
 ];
 
+const PROJECTS = [
+  {
+    title: "LUMIERE – E-Commerce Website",
+    // TODO: replace with the real repo URL once published
+    repo: "https://github.com/aayushabhattarai123",
+    description:
+      "A fully responsive e-commerce web app built in React. Features a shopping cart with add-to-cart and quantity management, reusable component architecture, and a clean, modern UI focused on usability.",
+    tags: ["React", "JavaScript", "CSS3", "UI/UX"],
+  },
+  {
+    title: "Personal Portfolio Website",
+    repo: "https://github.com/aayushabhattarai123",
+    description:
+      "A personal portfolio built in React to showcase projects, skills, and achievements. Implements responsive layouts, smooth-scroll navigation, and interactive UI components.",
+    tags: ["React", "Responsive Design", "Component Design"],
+  },
+  {
+    title: "Breast Cancer Mortality Prediction System",
+    repo: "https://github.com/aayushabhattarai123/breast-cancer-webapp",
+    description:
+      "A machine-learning web app (Python + Streamlit) that estimates patient mortality risk through an interactive interface. Applies predictive modeling and healthcare data analysis to support early clinical risk stratification.",
+    tags: ["Python", "Machine Learning", "Streamlit", "Healthcare AI"],
+  },
+];
+
+const EXPERIENCE = [
+  {
+    date: "Apr 2024 – May 2025",
+    title: "Graphic Designer",
+    org: "S.S. Montessori Pre School",
+    tags: ["Visual Design", "Branding"],
+  },
+];
+
+const EDUCATION = [
+  {
+    date: "2023 – Present",
+    title: "Bachelor of Information Technology (BIT)",
+    org: "Texas International College of IT and Management",
+    tags: ["Ongoing"],
+  },
+  {
+    date: "2021 – 2023",
+    title: "+2 Science",
+    org: "Himalayan WhiteHouse International College",
+    tags: [],
+  },
+];
+
+const CONTACT = [
+  { label: "Email", value: "aayushabhattarai42@gmail.com" },
+  { label: "Phone", value: "+977 9817099459" },
+  { label: "Location", value: "Chabahil, Kathmandu" },
+  { label: "GitHub", value: "aayushabhattarai123" },
+];
+
+/* ------------------------------------------------------------------ */
+/*  REUSABLE COMPONENTS                                                */
+/* ------------------------------------------------------------------ */
+
 function TypewriterText({ texts }) {
-  const [displayed, setDisplayed] = useState("");
   const [textIdx, setTextIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
@@ -35,13 +102,12 @@ function TypewriterText({ texts }) {
       setDeleting(false);
       setTextIdx((i) => (i + 1) % texts.length);
     }
-    setDisplayed(current.slice(0, charIdx));
     return () => clearTimeout(timeout);
   }, [charIdx, deleting, textIdx, texts]);
 
   return (
     <span style={{ color: "#f472b6" }}>
-      {displayed}
+      {texts[textIdx].slice(0, charIdx)}
       <span style={{ animation: "blink 1s step-end infinite", color: "#f472b6" }}>|</span>
     </span>
   );
@@ -72,6 +138,30 @@ function FadeIn({ children, delay = 0 }) {
   );
 }
 
+/* A small presentational component for a timeline (used by both
+   Experience and Education) so we don't repeat the same markup twice. */
+function Timeline({ items, styles }) {
+  return (
+    <div style={styles.timeline}>
+      {items.map((item) => (
+        <div key={item.title} style={styles.timelineItem}>
+          <div style={styles.timelineDot} />
+          <div style={styles.timelineDate}>{item.date}</div>
+          <div style={styles.timelineTitle}>{item.title}</div>
+          <div style={styles.timelineOrg}>{item.org}</div>
+          {item.tags.map((t) => (
+            <span key={t} style={styles.tag}>{t}</span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  MAIN COMPONENT                                                     */
+/* ------------------------------------------------------------------ */
+
 export default function Portfolio() {
   const [activeSection, setActiveSection] = useState("About");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -81,6 +171,7 @@ export default function Portfolio() {
     setMenuOpen(false);
   };
 
+  // Scroll-spy: highlights the nav link of the section currently in view.
   useEffect(() => {
     const handler = () => {
       for (const link of NAV_LINKS) {
@@ -114,9 +205,7 @@ export default function Portfolio() {
       fontWeight: 700, fontSize: "1.1rem",
       color: "#f472b6", letterSpacing: "-0.02em",
     },
-    navLinks: {
-      display: "flex", gap: "2rem", listStyle: "none", margin: 0, padding: 0,
-    },
+    navLinks: { display: "flex", gap: "2rem", listStyle: "none", margin: 0, padding: 0 },
     navLink: (active) => ({
       cursor: "pointer", fontSize: "0.875rem",
       color: active ? "#f472b6" : "#94a3b8",
@@ -129,7 +218,7 @@ export default function Portfolio() {
     hero: {
       minHeight: "100vh", display: "flex", flexDirection: "column",
       justifyContent: "center", padding: "0 2rem",
-      maxWidth: "900px", margin: "0 auto",
+      maxWidth: "900px", margin: "0 auto", position: "relative",
     },
     heroEyebrow: {
       fontFamily: "'Courier New', monospace",
@@ -151,7 +240,7 @@ export default function Portfolio() {
     },
     heroDesc: {
       fontSize: "1.15rem", color: "#94a3b8", lineHeight: 1.8,
-      maxWidth: "560px", marginBottom: "2.5rem",
+      maxWidth: "580px", marginBottom: "2.5rem",
     },
     heroButtons: { display: "flex", gap: "1rem", flexWrap: "wrap" },
     btnPrimary: {
@@ -166,12 +255,9 @@ export default function Portfolio() {
       background: "transparent",
       color: "#f472b6", border: "1px solid #f472b6", borderRadius: "6px",
       fontWeight: 600, fontSize: "0.9rem", cursor: "pointer",
-      letterSpacing: "0.04em",
+      letterSpacing: "0.04em", textDecoration: "none", display: "inline-block",
     },
-    section: {
-      maxWidth: "900px", margin: "0 auto",
-      padding: "6rem 2rem",
-    },
+    section: { maxWidth: "900px", margin: "0 auto", padding: "6rem 2rem" },
     sectionLabel: {
       fontFamily: "'Courier New', monospace",
       fontSize: "0.8rem", color: "#f472b6",
@@ -229,22 +315,18 @@ export default function Portfolio() {
       border: "1px solid rgba(168,85,247,0.25)",
       color: "#c4b5fd", borderRadius: "4px",
       fontSize: "0.75rem", padding: "0.2rem 0.6rem", marginRight: "0.4rem",
+      marginTop: "0.25rem",
     },
     projectCard: {
       background: "rgba(30,34,48,0.7)",
       border: "1px solid rgba(244,114,182,0.12)",
       borderRadius: "12px", padding: "2rem",
       marginBottom: "1.5rem",
+      transition: "border-color 0.2s, transform 0.2s",
     },
     projectTitle: {
       fontSize: "1.25rem", fontWeight: 700,
-      color: "#f1f5f9", marginBottom: "0.5rem",
-    },
-    projectLink: {
-      fontFamily: "'Courier New', monospace",
-      fontSize: "0.78rem", color: "#f472b6",
-      textDecoration: "none", display: "block",
-      marginBottom: "1rem", opacity: 0.85,
+      color: "#f1f5f9", marginBottom: "0.75rem",
     },
     projectDesc: { fontSize: "0.9rem", color: "#94a3b8", lineHeight: 1.8 },
     contactGrid: {
@@ -256,6 +338,7 @@ export default function Portfolio() {
       border: "1px solid rgba(244,114,182,0.12)",
       borderRadius: "10px", padding: "1.5rem",
       textAlign: "center",
+      transition: "border-color 0.2s, transform 0.2s",
     },
     contactLabel: {
       fontFamily: "'Courier New', monospace",
@@ -270,6 +353,12 @@ export default function Portfolio() {
       color: "#475569", fontSize: "0.8rem",
       fontFamily: "'Courier New', monospace",
     },
+  };
+
+  const altSection = {
+    background: "rgba(244,114,182,0.03)",
+    borderTop: "1px solid rgba(244,114,182,0.08)",
+    borderBottom: "1px solid rgba(244,114,182,0.08)",
   };
 
   return (
@@ -311,22 +400,22 @@ export default function Portfolio() {
         </ul>
       </nav>
 
-      {/* Hero */}
+      {/* Hero / About */}
       <section id="about" style={styles.hero}>
         <div style={styles.heroEyebrow}>👋 Hello, I'm</div>
         <h1 style={styles.heroName}>Aayusha<br />Bhattarai</h1>
         <div style={styles.heroDivider} />
         <p style={styles.heroDesc}>
-          <TypewriterText texts={["Graphic Designer", "Front-End Developer", "BIT Student", "ML Enthusiast"]} />
+          <TypewriterText texts={ROLES} />
           <br /><br />
-          Sixth-semester BIT student blending design intuition with engineering curiosity. I craft interfaces,
-          tell visual stories, and build models that solve real problems.
+          Motivated BIT student building real-world web applications with React.js and modern
+          frontend technologies. I focus on responsive design, reusable components, and turning
+          ideas into clean, usable interfaces.
         </p>
         <div style={styles.heroButtons}>
           <button style={styles.btnPrimary} onClick={() => scrollTo("Projects")}>View Projects</button>
           <button style={styles.btnOutline} onClick={() => scrollTo("Contact")}>Get in Touch</button>
         </div>
-        {/* Floating decoration */}
         <div style={{
           position: "absolute", right: "8%", top: "30%",
           fontFamily: "'Courier New', monospace", fontSize: "0.75rem",
@@ -335,12 +424,12 @@ export default function Portfolio() {
           display: window.innerWidth > 768 ? "block" : "none",
           userSelect: "none",
         }}>
-          {`<designer />`}<br/>{`<developer />`}<br/>{`<creator />`}
+          {`<react />`}<br/>{`<developer />`}<br/>{`<student />`}
         </div>
       </section>
 
       {/* Skills */}
-      <section id="skills" style={{ background: "rgba(244,114,182,0.03)", borderTop: "1px solid rgba(244,114,182,0.08)", borderBottom: "1px solid rgba(244,114,182,0.08)" }}>
+      <section id="skills" style={altSection}>
         <div style={styles.section}>
           <FadeIn>
             <div style={styles.sectionLabel}>What I work with</div>
@@ -361,8 +450,8 @@ export default function Portfolio() {
             <div style={{ marginTop: "3rem" }}>
               <div style={styles.sectionLabel}>Certifications</div>
               <div style={{ ...styles.grid2, marginTop: "1rem" }}>
-                {CERTS.map((c, i) => (
-                  <div key={i} className="card-hover" style={{ ...styles.card, display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
+                {CERTS.map((c) => (
+                  <div key={c} className="card-hover" style={{ ...styles.card, display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
                     <span style={{ color: "#f472b6", fontSize: "1.1rem", marginTop: "1px" }}>◈</span>
                     <span style={{ fontSize: "0.88rem", color: "#cbd5e1", lineHeight: 1.6 }}>{c}</span>
                   </div>
@@ -373,87 +462,53 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* Experience & Education */}
-      <section id="experience">
-        <div style={styles.section}>
-          <FadeIn>
-            <div style={styles.sectionLabel}>Background</div>
-            <div style={styles.sectionTitle}>Experience & Education</div>
-          </FadeIn>
-
-          <div style={styles.grid2}>
-            <FadeIn delay={80}>
-              <div>
-                <div style={{ ...styles.skillCat, marginBottom: "1.5rem" }}>Work Experience</div>
-                <div style={styles.timeline}>
-                  <div style={styles.timelineItem}>
-                    <div style={styles.timelineDot} />
-                    <div style={styles.timelineDate}>Apr 2024 – May 2025</div>
-                    <div style={styles.timelineTitle}>Graphic Designer</div>
-                    <div style={styles.timelineOrg}>S.S. Montessori Pre School · Naya Thimi</div>
-                    <span style={styles.tag}>Visual Design</span>
-                    <span style={styles.tag}>Branding</span>
-                  </div>
-                </div>
-              </div>
-            </FadeIn>
-            <FadeIn delay={160}>
-              <div>
-                <div style={{ ...styles.skillCat, marginBottom: "1.5rem" }}>Education</div>
-                <div style={styles.timeline}>
-                  <div style={styles.timelineItem}>
-                    <div style={styles.timelineDot} />
-                    <div style={styles.timelineDate}>Nov 2023 – Present</div>
-                    <div style={styles.timelineTitle}>BIT (Bachelor of IT)</div>
-                    <div style={styles.timelineOrg}>Texas International College of IT and Management · Sifal, KTM</div>
-                    <span style={styles.tag}>6th Semester</span>
-                  </div>
-                  <div style={styles.timelineItem}>
-                    <div style={styles.timelineDot} />
-                    <div style={styles.timelineDate}>Jul 2021 – Apr 2023</div>
-                    <div style={styles.timelineTitle}>High School (Science)</div>
-                    <div style={styles.timelineOrg}>Himalayan Whitehouse International College · Tinkune, KTM</div>
-                  </div>
-                </div>
-              </div>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
-
       {/* Projects */}
-      <section id="projects" style={{ background: "rgba(244,114,182,0.03)", borderTop: "1px solid rgba(244,114,182,0.08)", borderBottom: "1px solid rgba(244,114,182,0.08)" }}>
+      <section id="projects">
         <div style={styles.section}>
           <FadeIn>
             <div style={styles.sectionLabel}>What I've built</div>
             <div style={styles.sectionTitle}>Projects</div>
           </FadeIn>
-          <FadeIn delay={100}>
-            <div className="card-hover" style={styles.projectCard}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem" }}>
-                <div>
-                  <div style={{ ...styles.tag, marginBottom: "0.75rem" }}>Mar 2026</div>
-                  <div style={styles.projectTitle}>Breast Cancer Mortality Prediction (5-Year)</div>
+          {PROJECTS.map((p, i) => (
+            <FadeIn key={p.title} delay={i * 100}>
+              <div className="card-hover" style={styles.projectCard}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.75rem" }}>
+                  <div style={styles.projectTitle}>{p.title}</div>
+                  <a href={p.repo} target="_blank" rel="noreferrer" style={{ ...styles.btnOutline, fontSize: "0.78rem", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}>
+                    GitHub →
+                  </a>
                 </div>
-                <a href="https://github.com/aayushabhattarai123/breast-cancer-webapp" target="_blank" rel="noreferrer" style={{ ...styles.btnOutline, fontSize: "0.78rem", padding: "0.5rem 1rem", whiteSpace: "nowrap" }}>
-                  GitHub →
-                </a>
+                <p style={styles.projectDesc}>{p.description}</p>
+                <div style={{ marginTop: "1.25rem" }}>
+                  {p.tags.map((t) => <span key={t} style={styles.tag}>{t}</span>)}
+                </div>
               </div>
-              <a href="https://github.com/aayushabhattarai123/breast-cancer-webapp" target="_blank" rel="noreferrer" style={styles.projectLink}>
-                github.com/aayushabhattarai123/breast-cancer-webapp
-              </a>
-              <p style={styles.projectDesc}>
-                A predictive modeling framework to estimate 5-year patient mortality risk using machine learning and
-                survival analysis. The system identifies high-risk patient cohorts based on clinical features,
-                biomarkers, and demographic data — supporting early clinical risk stratification and resource allocation.
-              </p>
-              <div style={{ marginTop: "1.25rem" }}>
-                {["Python", "Machine Learning", "Survival Analysis", "Healthcare AI"].map((t) => (
-                  <span key={t} style={styles.tag}>{t}</span>
-                ))}
-              </div>
-            </div>
+            </FadeIn>
+          ))}
+        </div>
+      </section>
+
+      {/* Experience & Education */}
+      <section id="experience" style={altSection}>
+        <div style={styles.section}>
+          <FadeIn>
+            <div style={styles.sectionLabel}>Background</div>
+            <div style={styles.sectionTitle}>Experience & Education</div>
           </FadeIn>
+          <div style={styles.grid2}>
+            <FadeIn delay={80}>
+              <div>
+                <div style={{ ...styles.skillCat, marginBottom: "1.5rem" }}>Work Experience</div>
+                <Timeline items={EXPERIENCE} styles={styles} />
+              </div>
+            </FadeIn>
+            <FadeIn delay={160}>
+              <div>
+                <div style={{ ...styles.skillCat, marginBottom: "1.5rem" }}>Education</div>
+                <Timeline items={EDUCATION} styles={styles} />
+              </div>
+            </FadeIn>
+          </div>
         </div>
       </section>
 
@@ -466,12 +521,7 @@ export default function Portfolio() {
           </FadeIn>
           <FadeIn delay={80}>
             <div style={styles.contactGrid}>
-              {[
-                { label: "Email", value: "aayushabhattarai42@gmail.com" },
-                { label: "Phone", value: "+977 9817099459" },
-                { label: "Location", value: "Chabahil, Kathmandu" },
-                { label: "GitHub", value: "aayushabhattarai123" },
-              ].map((c) => (
+              {CONTACT.map((c) => (
                 <div key={c.label} className="card-hover" style={styles.contactItem}>
                   <div style={styles.contactLabel}>{c.label}</div>
                   <div style={styles.contactValue}>{c.value}</div>
@@ -483,7 +533,7 @@ export default function Portfolio() {
       </section>
 
       <footer style={styles.footer}>
-        <span style={{ color: "#f472b6" }}>Aayusha Bhattarai</span> · Designed & built with React · 2026
+        <span style={{ color: "#f472b6" }}>Aayusha Bhattarai</span> · Built with React · 2026
       </footer>
     </div>
   );
